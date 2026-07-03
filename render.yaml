@@ -1,0 +1,27 @@
+# Render blueprint for EFTC Billing. Repo root = this folder (server/ + client/).
+# Single web service: Express serves the built React app. Database on Neon —
+# set DATABASE_URL in the Render dashboard (direct, non-"-pooler" string, ?sslmode=require).
+
+services:
+  - type: web
+    name: eftc-billing
+    runtime: node
+    plan: free
+    buildCommand: >
+      npm --prefix server install --include=dev --no-package-lock &&
+      npm --prefix client install --include=dev --no-package-lock &&
+      npm --prefix client run build &&
+      npm --prefix server run build
+    startCommand: >
+      npm --prefix server run db:deploy &&
+      npm --prefix server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
